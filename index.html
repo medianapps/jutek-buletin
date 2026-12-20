@@ -35,7 +35,7 @@
                         </div>
                     </div>
                     <div>
-                        <img id="feature-image" src="hero.png" alt="Ilustrasi" class="feature-img" onerror="this.src='https://placehold.co/600x400/2c2c2c/fff?text=JuTeK';">
+                        <img id="feature-image" src="2612.png" alt="Ilustrasi Edisi Desember 2026" class="feature-img" onerror="this.src='https://placehold.co/600x400/2c2c2c/fff?text=JuTeK';">
                     </div>
                 </div>
             </div>
@@ -78,6 +78,11 @@
             '2512.html', '2511.html', '2510.html', '2509.html'
         ];
 
+        // Konfigurasi Cover Eksplisit per Edisi
+        const coverImages = {
+            '2612.html': '2612.png'
+        };
+
         const monthNames = [
             'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 
             'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
@@ -115,7 +120,7 @@
                 try {
                     const resp = await fetch(file);
                     let title = `Edisi ${getMonthName(monthStr)}`;
-                    let image = null;
+                    let image = coverImages[file] || null;
 
                     if (resp.ok) {
                         const text = await resp.text();
@@ -125,15 +130,19 @@
                         if (h1) title = h1.textContent.trim();
                         else if (doc.title) title = doc.title;
 
-                        // Extract first image
-                        const imgEl = doc.querySelector('img');
-                        if (imgEl) image = imgEl.getAttribute('src');
+                        // Extract first image if no explicit cover is set
+                        if (!image) {
+                            const imgEl = doc.querySelector('img');
+                            if (imgEl) image = imgEl.getAttribute('src');
+                        }
 
                         // Fallback to a matching PNG illustration when present
                         if (!image) {
-                            const fallbackImage = `${baseName}.png`;
-                            const fallbackResp = await fetch(fallbackImage, { method: 'HEAD' });
-                            if (fallbackResp.ok) image = fallbackImage;
+                            try {
+                                const fallbackImage = `${baseName}.png`;
+                                const fallbackResp = await fetch(fallbackImage, { method: 'HEAD' });
+                                if (fallbackResp.ok) image = fallbackImage;
+                            } catch (_) {}
                         }
 
                         // Final fallback: create a simple inline SVG cover when archive has no image
